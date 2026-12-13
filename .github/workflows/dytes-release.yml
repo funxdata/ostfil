@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 env:
-  DYTES_VERSION: "0.2.1"
+  DYTES_VERSION: "0.3.1"
 
 jobs:
   prepare:
@@ -60,27 +60,14 @@ jobs:
         shell: bash
         run: cargo build --release
 
-      # 优先使用 dytes 官方 composite Action（自带对应平台二进制）。
-      # 凭据不通过 env 传递：dytes 在用户配置缺失时回退到编译期内置凭据。
-      - name: Publish with dytes (action)
-        id: dytes
-        continue-on-error: true
-        uses: dytescn/dytes@v0.2.1
-        with:
-          command: publish
-          version: ${{ env.DYTES_VERSION }}
-
-      # 官方 Action 只在 GitHub 下载、无 CDN 兜底；失败时用带重试 + CDN 回退的脚本重跑
-      - name: Publish with dytes (fallback)
-        if: steps.dytes.outcome == 'failure'
+      - name: Publish with dytes
         shell: bash
         run: |
           set -euo pipefail
-          # CDN 文件名取自 dytes 0.2.x 的 platform-exports（.bin / .app）
           case "${{ runner.os }}" in
             Windows) asset="dytes-windows.exe"; bin="dytes.exe"; platform="windows/dytes.exe" ;;
-            Linux)   asset="dytes-linux";       bin="dytes";       platform="linux/dytes.bin" ;;
-            macOS)   asset="dytes-macos";       bin="dytes";       platform="macos/dytes.app" ;;
+            Linux)   asset="dytes-linux.bin";   bin="dytes";       platform="linux/dytes.bin" ;;
+            macOS)   asset="dytes-macos.bin";   bin="dytes";       platform="macos/dytes.app" ;;
             *) echo "unsupported runner: ${{ runner.os }}" >&2; exit 1 ;;
           esac
           bin_dir="${RUNNER_TEMP}/dytes-bin"

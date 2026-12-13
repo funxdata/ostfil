@@ -82,11 +82,10 @@ tag 必须形如 `vX.Y.Z`，且去掉前缀后与 `dytes.json` 版本完全相�
 `max-parallel: 1`，`fail-fast: false`：某个平台失败不影响其余平台继续。
 
 1. `cargo build --release`。
-2. 主路径：`uses: dytescn/dytes@v0.2.1`，`command: publish`，`version: 0.2.1`（官方 action 的默认值仍是 `0.1.27`，必须显式传入）。
-3. 兜底路径：若上面的 Action 失败（`steps.dytes.outcome == 'failure'`），改用脚本下载 dytes 后自行 `publish`：
-   - 先尝试 GitHub Release（`dytes-linux` / `dytes-macos` / `dytes-windows.exe`），最多 12 次、间隔 8 秒；
-   - 全部失败后改走 CDN：`https://packages.funxdata.com/core/dytes/<version>/<platform>/<导出名>`，0.2.x 的导出名为 `linux/dytes.bin`、`macos/dytes.app`、`windows/dytes.exe`。
-4. dytes 按 `platform-exports` 上传本平台产物，并更新 `<type>/<name>/<version>/<platform>/` 下的清单（按 dytes 规则即 `sys/ostfil/<version>/<platform>/`）。
+2. 下载 dytes CLI `v0.3.1`（`DYTES_VERSION: 0.3.1`）：
+   - 先尝试 GitHub Release（`dytes-linux.bin` / `dytes-macos.bin` / `dytes-windows.exe`），最多 12 次、间隔 8 秒；
+   - 全部失败后改走 CDN：`https://packages.funxdata.com/core/dytes/<version>/<platform>/<导出名>`，导出名为 `linux/dytes.bin`、`macos/dytes.app`、`windows/dytes.exe`。
+3. 执行 `dytes publish`，按 `platform-exports` 上传本平台产物，并更新 `<type>/<name>/<version>/<platform>/` 下的清单（按 dytes 规则即 `sys/ostfil/<version>/<platform>/`）。
 
 ### 凭据
 
