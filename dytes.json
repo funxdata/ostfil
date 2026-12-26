@@ -1,7 +1,7 @@
 {
   "name": "ostfil",
   "uuid": "0bddf9d9-9a72-43e7-ac64-6e9e39b773be",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "description": "system for file management",
   "keywords": [
     "file",
@@ -10,13 +10,19 @@
   "author": "funxdata",
   "type": "sys",
   "platform-exports": {
-    "windows": {
+    "windows_x64": {
       "./target/release/ostfil.dll": "libostfil.dll"
     },
-    "linux": {
+    "linux_x64": {
       "./target/release/libostfil.so": "libostfil.so"
     },
-    "macos": {
+    "linux_arm64": {
+      "./target/release/libostfil.so": "libostfil.alib"
+    },
+    "macos_x64": {
+      "./target/release/libostfil.dylib": "libostfil.dylib"
+    },
+    "macos_arm64": {
       "./target/release/libostfil.dylib": "libostfil.dylib"
     }
   }

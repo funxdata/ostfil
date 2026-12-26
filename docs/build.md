@@ -40,15 +40,17 @@ cargo test
   "version": "1.0.4",
   "type": "sys",
   "platform-exports": {
-    "windows": { "./target/release/ostfil.dll": "libostfil.dll" },
-    "linux": { "./target/release/libostfil.so": "libostfil.so" },
-    "macos": { "./target/release/libostfil.dylib": "libostfil.dylib" }
+    "windows_x64": { "./target/release/ostfil.dll": "libostfil.dll" },
+    "linux_x64": { "./target/release/libostfil.so": "libostfil.so" },
+    "linux_arm64": { "./target/release/libostfil.so": "libostfil.alib" },
+    "macos_x64": { "./target/release/libostfil.dylib": "libostfil.dylib" },
+    "macos_arm64": { "./target/release/libostfil.dylib": "libostfil.dylib" }
   }
 }
 ```
 
 - `type: "sys"`：发布到系统能力库，安装侧落在 `library/`。
-- `platform-exports` 的键同时决定发布矩阵：workflow 从这三个平台生成 matrix。
+- `platform-exports` 的键同时决定发布矩阵：workflow 从这些平台分类生成 matrix。
 - Windows 的导出名是 `libostfil.dll`（不是 `ostfil.dll`），安装后宿主按 `libostfil.dll` 加载。
 
 ## 版本管理

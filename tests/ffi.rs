@@ -14,7 +14,7 @@ static CWD_LOCK: Mutex<()> = Mutex::new(());
 /// 按 C ABI 约定调用一个 FFI 函数，返回解析后的 JSON。
 fn call(f: Ffi, payload: &Value) -> Value {
     let input = CString::new(payload.to_string()).expect("payload 不含 NUL");
-    let mut out = vec![0u8; 65536];
+    let mut out = vec![0u8; 1024 * 1024];
 
     let rc = unsafe { f(input.as_ptr(), out.as_mut_ptr() as *mut c_char) };
     assert_eq!(rc, 0, "FFI 返回值应为 0（缓冲区写入成功）");

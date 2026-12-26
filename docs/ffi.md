@@ -19,8 +19,8 @@ C ABI 签名保持不变；在 Rust 侧这三个函数声明为 `unsafe extern "
 
 ### 输出
 
-- `json_out` 由调用方分配，**容量至少 65536 字节**。函数写入 NUL 结尾的 JSON。
-- 输出长度（不含 NUL）达到 65536 时放弃写入并返回 `-2`。本库的响应只包含 `uuid`、路径、校验值等短字段，正常不会接近该上限，因此不提供可协商的缓冲区接口。
+- `json_out` 由调用方分配，**容量至少 1 MiB（1048576 字节）**。函数写入 NUL 结尾的 JSON。
+- 输出长度（不含 NUL）达到 1 MiB（1048576 字节）时放弃写入并返回 `-2`。本库的响应只包含 `uuid`、路径、校验值等短字段，正常不会接近该上限，因此不提供可协商的缓冲区接口。
 - `json_out` 为 `NULL` 时返回 `-1`。
 
 ### 响应信封
@@ -51,7 +51,7 @@ C ABI 签名保持不变；在 Rust 侧这三个函数声明为 `unsafe extern "
 | --- | --- |
 | `0` | JSON 已写入 `json_out`（业务成败看 `code`） |
 | `-1` | `json_out` 为空指针 |
-| `-2` | 输出超过 65536 字节，未写入 |
+| `-2` | 输出超过 1 MiB（1048576 字节），未写入 |
 
 因此业务错误（如文件不存在）同样返回 `0`。调用方应先比较返回值，再解析 `code` 判断业务结果。
 
@@ -212,7 +212,7 @@ extern int post_get_fil(const char *json_in, char *json_out);
 extern int post_delete_file(const char *json_in, char *json_out);
 
 int main(void) {
-    static char out[65536];
+    static char out[1048576];
 
     int rc = post_storage("{\"file_path\":\"D:/data/a.txt\"}", out);
     if (rc != 0) {

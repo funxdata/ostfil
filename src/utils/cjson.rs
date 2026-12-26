@@ -6,7 +6,7 @@ use std::ffi::{c_char, c_int};
 ///
 /// # Safety contract
 ///
-/// `json_out` 必须为空指针，或指向至少 65536 字节的可写内存；函数最多写入
+/// `json_out` 必须为空指针，或指向至少 1 MiB（1048576 字节）的可写内存；函数最多写入
 /// 65535 字节 + NUL。调用方（FFI 导出函数）负责保证该前提。
 #[allow(clippy::not_unsafe_ptr_arg_deref)]
 pub fn write_json_out(json_out: *mut c_char, value: Value) -> c_int {
@@ -18,7 +18,7 @@ pub fn write_json_out(json_out: *mut c_char, value: Value) -> c_int {
             return -1;
         }
 
-        if bytes.len() >= 65536 {
+        if bytes.len() >= 1024 * 1024 {
             return -2;
         }
 

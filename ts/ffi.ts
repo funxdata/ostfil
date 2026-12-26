@@ -15,7 +15,7 @@ export type FfiSymbol =
   | "post_get_fil"
   | "post_delete_file";
 
-const OUT_BUFFER_SIZE = 65536;
+const OUT_BUFFER_SIZE = 1024 * 1024;
 
 function resolveLibUrl(): string | URL {
   const override = Deno.env.get("OSTFIL_LIB");

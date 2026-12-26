@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 env:
-  DYTES_VERSION: "0.3.2"
+  DYTES_VERSION: "0.3.14"
 
 jobs:
   prepare:
@@ -35,7 +35,7 @@ jobs:
             echo "Cargo.toml 版本 ${cargo_version} 与 dytes.json 版本 ${version} 不一致" >&2
             exit 1
           fi
-          platforms=$(node -e "const d=require('./dytes.json');const p=Object.keys(d['platform-exports']||{});process.stdout.write(JSON.stringify(p.length?p:['windows']))")
+          platforms=$(node -e "const d=require('./dytes.json');const p=Object.keys(d['platform-exports']||{});process.stdout.write(JSON.stringify(p.length?p:['windows_x64']))")
           echo "platforms=${platforms}" >> "$GITHUB_OUTPUT"
           echo "version=${version}" >> "$GITHUB_OUTPUT"
 
@@ -47,7 +47,7 @@ jobs:
       max-parallel: 1
       matrix:
         platform: ${{ fromJson(needs.prepare.outputs.platforms) }}
-    runs-on: ${{ matrix.platform == 'windows' && 'windows-latest' || matrix.platform == 'macos' && 'macos-latest' || 'ubuntu-latest' }}
+    runs-on: ${{ matrix.platform == 'windows_x64' && 'windows-latest' || matrix.platform == 'linux_x64' && 'ubuntu-22.04' || matrix.platform == 'linux_arm64' && 'ubuntu-22.04-arm' || matrix.platform == 'macos_x64' && 'macos-15-intel' || matrix.platform == 'macos_arm64' && 'macos-latest' || 'ubuntu-22.04' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -61,32 +61,8 @@ jobs:
         run: cargo build --release
 
       - name: Publish with dytes
-        shell: bash
-        run: |
-          set -euo pipefail
-          case "${{ runner.os }}" in
-            Windows) asset="dytes-windows.exe"; bin="dytes.exe"; platform="windows/dytes.exe" ;;
-            Linux)   asset="dytes-linux.bin";   bin="dytes";       platform="linux/dytes.bin" ;;
-            macOS)   asset="dytes-macos.bin";   bin="dytes";       platform="macos/dytes.app" ;;
-            *) echo "unsupported runner: ${{ runner.os }}" >&2; exit 1 ;;
-          esac
-          bin_dir="${RUNNER_TEMP}/dytes-bin"
-          mkdir -p "${bin_dir}"
-          github_url="https://github.com/dytescn/dytes/releases/download/v${DYTES_VERSION}/${asset}"
-          cdn_url="https://packages.funxdata.com/core/dytes/${DYTES_VERSION}/${platform}"
-          downloaded=0
-          for i in $(seq 1 12); do
-            if curl -fsSL --retry 2 --retry-all-errors --retry-delay 5 "${github_url}" -o "${bin_dir}/${bin}"; then
-              downloaded=1
-              break
-            fi
-            echo "GitHub 下载失败（第 ${i} 次），重试..."
-            sleep 8
-          done
-          if [ "${downloaded}" -eq 0 ]; then
-            echo "GitHub 下载失败，改用 packages CDN"
-            curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 "${cdn_url}" -o "${bin_dir}/${bin}"
-          fi
-          chmod +x "${bin_dir}/${bin}" 2>/dev/null || true
-          "${bin_dir}/${bin}" --version
-          "${bin_dir}/${bin}" publish
+        uses: dytescn/dytes@v0.3.14
+        with:
+          command: publish
+        env:
+          DYTES_PLATFORM: ${{ matrix.platform }}
